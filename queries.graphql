@@ -1,0 +1,514 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+#  ONLINE MARKETPLACE SYSTEM — GraphQL Queries & Mutations
+#  Paste these into GraphiQL at http://127.0.0.1:8000/graphql
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+#                              Q U E R I E S
+# ───────────────────────────────────────────────────────────────────────────────
+
+
+# ── 1. Get all sellers with their products ────────────────────────────────────
+
+{
+  sellers {
+    id
+    name
+    email
+    rating
+    totalSales
+    products {
+      id
+      name
+      category
+      price
+      stock
+    }
+  }
+}
+
+
+# ── 2. Get a single seller by ID ─────────────────────────────────────────────
+
+{
+  seller(id: 1) {
+    id
+    name
+    email
+    rating
+    totalSales
+    products {
+      name
+      price
+      stock
+    }
+  }
+}
+
+
+# ── 3. Get all products ──────────────────────────────────────────────────────
+
+{
+  products {
+    id
+    name
+    category
+    price
+    stock
+    seller {
+      name
+    }
+  }
+}
+
+
+# ── 4. Get products filtered by category ─────────────────────────────────────
+
+{
+  products(category: "ELECTRONICS") {
+    id
+    name
+    price
+    stock
+    seller {
+      name
+    }
+  }
+}
+
+
+# ── 5. Get products filtered by seller ID ────────────────────────────────────
+
+{
+  products(sellerId: 2) {
+    id
+    name
+    category
+    price
+    stock
+  }
+}
+
+
+# ── 6. Get only in-stock products ────────────────────────────────────────────
+
+{
+  products(inStock: true) {
+    id
+    name
+    category
+    price
+    stock
+  }
+}
+
+
+# ── 7. Get out-of-stock products ─────────────────────────────────────────────
+
+{
+  products(inStock: false) {
+    id
+    name
+    stock
+  }
+}
+
+
+# ── 8. Combine filters: in-stock electronics ─────────────────────────────────
+
+{
+  products(category: "ELECTRONICS", inStock: true) {
+    id
+    name
+    price
+    stock
+  }
+}
+
+
+# ── 9. Get a single product by ID ────────────────────────────────────────────
+
+{
+  product(id: 1) {
+    id
+    name
+    category
+    price
+    stock
+    seller {
+      name
+      email
+    }
+  }
+}
+
+
+# ── 10. Get all customers ────────────────────────────────────────────────────
+
+{
+  customers {
+    id
+    name
+    email
+    totalSpent
+    orders {
+      id
+      status
+      totalAmount
+    }
+  }
+}
+
+
+# ── 11. Get a single customer with full order history ────────────────────────
+
+{
+  customer(id: 1) {
+    name
+    email
+    totalSpent
+    orders {
+      id
+      totalAmount
+      status
+      createdAt
+      items {
+        product {
+          name
+          seller {
+            name
+          }
+        }
+        quantity
+        priceAtPurchase
+        subtotal
+      }
+      payment {
+        status
+        amount
+        paidAt
+      }
+    }
+  }
+}
+
+
+# ── 12. Get all orders ───────────────────────────────────────────────────────
+
+{
+  orders {
+    id
+    totalAmount
+    status
+    createdAt
+    customer {
+      name
+    }
+    items {
+      product {
+        name
+      }
+      quantity
+      priceAtPurchase
+      subtotal
+    }
+    payment {
+      status
+      paidAt
+    }
+  }
+}
+
+
+# ── 13. Get orders filtered by customer ID ───────────────────────────────────
+
+{
+  orders(customerId: 1) {
+    id
+    totalAmount
+    status
+    items {
+      product {
+        name
+      }
+      quantity
+    }
+  }
+}
+
+
+# ── 14. Get orders filtered by status ────────────────────────────────────────
+
+{
+  orders(status: "placed") {
+    id
+    totalAmount
+    customer {
+      name
+    }
+    payment {
+      status
+    }
+  }
+}
+
+
+# ── 15. Get a single order by ID ─────────────────────────────────────────────
+
+{
+  order(id: 1) {
+    id
+    totalAmount
+    status
+    createdAt
+    customer {
+      name
+      email
+    }
+    items {
+      product {
+        name
+        category
+        seller {
+          name
+        }
+      }
+      quantity
+      priceAtPurchase
+      subtotal
+    }
+    payment {
+      amount
+      status
+      paidAt
+    }
+  }
+}
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+#                           M U T A T I O N S
+# ───────────────────────────────────────────────────────────────────────────────
+
+
+# ── 1. Create a new seller ───────────────────────────────────────────────────
+
+mutation {
+  createSeller(input: {
+    name: "NewShop"
+    email: "newshop@example.com"
+    rating: 4.5
+  }) {
+    seller {
+      id
+      name
+      email
+      rating
+    }
+  }
+}
+
+
+# ── 2. Create a new product ──────────────────────────────────────────────────
+#    Categories: ELECTRONICS, CLOTHING, BOOKS, HOME, SPORTS, FOOD, TOYS, OTHER
+
+mutation {
+  createProduct(input: {
+    sellerId: 1
+    name: "Smart Watch"
+    category: "ELECTRONICS"
+    price: 249.99
+    stock: 30
+  }) {
+    product {
+      id
+      name
+      category
+      price
+      stock
+      seller {
+        name
+      }
+    }
+  }
+}
+
+
+# ── 3. Update an existing product ────────────────────────────────────────────
+
+mutation {
+  updateProduct(input: {
+    productId: 1
+    name: "Wireless Headphones Pro"
+    price: 89.99
+    stock: 60
+  }) {
+    product {
+      id
+      name
+      price
+      stock
+    }
+  }
+}
+
+
+# ── 4. Delete a product ──────────────────────────────────────────────────────
+
+mutation {
+  deleteProduct(id: 11) {
+    ok
+  }
+}
+
+
+# ── 5. Create a new customer ─────────────────────────────────────────────────
+
+mutation {
+  createCustomer(input: {
+    name: "Diana Prince"
+    email: "diana@example.com"
+  }) {
+    customer {
+      id
+      name
+      email
+    }
+  }
+}
+
+
+# ── 6. Place a new order ─────────────────────────────────────────────────────
+#    Auto-calculates totalAmount, deducts stock, creates pending payment
+
+mutation {
+  placeOrder(input: {
+    customerId: 1
+    items: [
+      { productId: 1, quantity: 1 }
+      { productId: 4, quantity: 2 }
+    ]
+  }) {
+    order {
+      id
+      totalAmount
+      status
+      createdAt
+      items {
+        product {
+          name
+        }
+        quantity
+        priceAtPurchase
+        subtotal
+      }
+      payment {
+        amount
+        status
+      }
+    }
+  }
+}
+
+
+# ── 7. Update order status (placed → shipped) ────────────────────────────────
+#    Valid transitions: placed → shipped → delivered
+
+mutation {
+  updateOrderStatus(input: {
+    orderId: 3
+    status: "shipped"
+  }) {
+    order {
+      id
+      status
+    }
+  }
+}
+
+
+# ── 8. Update order status (shipped → delivered) ─────────────────────────────
+
+mutation {
+  updateOrderStatus(input: {
+    orderId: 3
+    status: "delivered"
+  }) {
+    order {
+      id
+      status
+    }
+  }
+}
+
+
+# ── 9. Update payment to paid ────────────────────────────────────────────────
+#    Valid statuses: "pending", "paid"
+
+mutation {
+  updatePayment(input: {
+    orderId: 3
+    status: "paid"
+  }) {
+    payment {
+      orderId
+      amount
+      status
+      paidAt
+    }
+  }
+}
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+#                     E R R O R / E D G E   C A S E S
+# ───────────────────────────────────────────────────────────────────────────────
+
+
+# ── 10. Place order with out-of-stock product (should fail) ──────────────────
+#    Product 9 (Running Shoes) has stock = 0
+
+mutation {
+  placeOrder(input: {
+    customerId: 2
+    items: [
+      { productId: 9, quantity: 1 }
+    ]
+  }) {
+    order {
+      id
+    }
+  }
+}
+
+
+# ── 11. Invalid order status transition (should fail) ────────────────────────
+#    Cannot go from "delivered" back to "placed"
+
+mutation {
+  updateOrderStatus(input: {
+    orderId: 1
+    status: "placed"
+  }) {
+    order {
+      id
+      status
+    }
+  }
+}
+
+
+# ── 12. Invalid payment status (should fail) ────────────────────────────────
+#    "completed" is not a valid value — must be "pending" or "paid"
+
+mutation {
+  updatePayment(input: {
+    orderId: 1
+    status: "completed"
+  }) {
+    payment {
+      status
+    }
+  }
+}

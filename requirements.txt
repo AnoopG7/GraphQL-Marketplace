@@ -1,0 +1,5 @@
+fastapi>=0.100.0
+uvicorn>=0.23.0
+graphene>=3.3
+starlette-graphene>=0.4.0
+sqlalchemy>=2.0
